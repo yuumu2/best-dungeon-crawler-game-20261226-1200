@@ -1,0 +1,14 @@
+export const traps=[
+ ['Spike plate','▲',c=>c.hit(6)],
+ ['Wall ballista','➶',c=>c.bolt()],
+ ['Oil brazier','♨',c=>c.burst(5)],
+ ['Bear trap','✳',c=>{c.hit(3);c.root(2)}],
+ ['Cracked pillar','▥',c=>c.column(4)],
+ ['Acid vat','◒',c=>c.burst(3)],
+ ['Alarm bell','Ω',c=>c.alarm()],
+ ['Cursed tax','₲',c=>c.hit(5)],
+ ['Pressure plate','▣',c=>c.wake(2)],
+ ['Gravity well','◎',c=>c.pull(4)],
+ ['Blast vent','✦',c=>c.push(2)],
+ ['Storm coil','ϟ',c=>c.arc(4)]
+].map(([name,icon,fire])=>({name,icon,fire}))

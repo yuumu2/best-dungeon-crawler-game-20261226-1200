@@ -1,0 +1,89 @@
+import {species} from './data_species.js'
+import {loot,items} from './data_items.js'
+import {feats} from './data_feats.js'
+import {traps} from './data_traps.js'
+import {spells} from './data_spells.js'
+export const biomes=['Sunken Vault','Foundry Pits','Gilded Sanctuary','Bone Corridors','The Great Vault']
+const plans=[[22,27,62,67],[13,16,63,66],[21,28,51,58],[24,25,54,55]]
+export const floors=Array.from({length:9},(_,i)=>({
+ name:biomes[i>>1],rooms:Array.from({length:8},(_,j)=>({
+ links:[j-1,j+1,...(j%2?[]:[j+2])].filter(k=>k>=0&&k<8),
+ plan:plans[(i+j)%plans.length]}))}))
+export function unit(type,p,id=type+1){
+ return {type,p,id,hp:species[type].hp,root:0,armor:type===23?2:0}
+}
+export const prize=(id,p,uid=p)=>({...loot(id),p,uid})
+export const trap=(id,p)=>({id,p})
+export function enter(s,f,r){
+ const room=floors[f-1].rooms[r]
+ let seed=f*101+r*37+19
+ function roll(n){seed=seed*16807%2147483647;return seed%n|0}
+ const walls=room.plan.filter(p=>p!==58)
+ const used=new Set([...walls,40,41,42,43,44,45,46,47,48,49,9,79,39,58,59])
+ function spot(){
+  let p
+  do p=roll(80);while(used.has(p))
+  used.add(p)
+  return p
+ }
+ for(let i=0;i<3;i++)walls.push(spot())
+ const key=f*10+r
+ const fresh=!s.seen.includes(key)
+ if(fresh)s.seen.push(key)
+ const boss=f===9&&r===7
+ Object.assign(s,{f,r,walls,p:41,aim:45,scene:'',events:[],root:0,
+  doors:room.links.map(k=>({p:k<r?40:k===r+1?49:59,r:k})),
+  stairs:r===7&&!boss?49:null,shrine:fresh?[0,1,2].map(i=>(3*r+7*f+i)%feats.length):[],
+  slots:[0,1,2+key%(spells.length-2),2+(key+5)%(spells.length-2)],
+  mobs:[],drops:[],traps:[]})
+ if(s.rooms[key])Object.assign(s,structuredClone(s.rooms[key]))
+ else{
+  if(fresh)s.hp=Math.min(s.max,s.hp+5)
+  if(fresh&&s.rules.toll)s.gold+=8
+  if(s.rules.coin&&!s.bag.length)s.bag.push(loot(47))
+  for(let i=0;i<2+Math.floor(f/3);i++){
+   const type=roll(f<=2?8:f<=5?17:23)
+   s.mobs.push(unit(type,spot(),i+1))
+  }
+  for(let i=0;i<4;i++)s.drops.push(prize(roll(items.length),spot(),++s.uid))
+  for(let i=0;i<6;i++)s.traps.push(trap(roll(traps.length),spot()))
+  if(boss)warden(s)
+ }
+ return s
+}
+function warden(s){
+ const king=unit(23,53)
+ king.hoard=[17,18]
+ Object.assign(s,{p:52,aim:56,mobs:[king],walls:[12,17,62,67],drops:[],
+ traps:[trap(7,55),trap(1,45),trap(1,65)],slot:0})
+ if(!s.bag.some(x=>x.id===2)){
+  if(s.bag.length===6)s.gold+=s.bag.pop().price
+  s.bag.unshift(loot(2))
+ }
+ s.slot=s.bag.findIndex(x=>x.id===2)
+}
+export function start(scene=''){
+ const f=({cover:2,mid:4,betrayal:7,boss:9})[scene]||1
+ const s=enter({hp:32,max:32,gold:85,bag:[24,0,25,16,43,29].map(id=>loot(id)),
+  slot:0,uid:100,kills:0,turn:0,throws:0,picks:0,rules:{},learned:[],rooms:{},seen:[]},f,scene==='boss'?7:0)
+ if(f===1)return s
+ Object.assign(s,{scene,p:52,aim:35,walls:[11,18,61,68],shrine:[],
+  seen:Array.from({length:f===9?8:5},(_,i)=>f*10+i),
+  traps:[trap(7,53),trap(0,37),trap(1,38),trap(2,15),trap(5,64)],
+  mobs:[unit(1,34),unit(4,36),unit(3,17),unit(2,66)],
+  drops:[prize(38,53),prize(40,23),prize(43,57)],hp:24,gold:165})
+ if(scene==='cover')s.drops[2]=prize(17,57)
+ if(scene==='boss'){s.bag[0]=loot(2);warden(s)}
+ if(scene==='mid'){
+  s.mobs=[unit(8,22),unit(10,44),unit(15,46),unit(11,67)]
+  s.drops=[prize(1,23),prize(0,33),prize(40,45)]
+  s.traps=[trap(8,36),trap(6,37),trap(2,65)]
+  s.aim=36
+ }
+ if(scene==='betrayal'){
+  s.mobs=[unit(18,32),unit(22,36),unit(5,45),unit(3,34)]
+  s.mobs[3].ally=true;s.mobs[3].hp=16;s.aim=34;s.drops=[]
+  s.shrine=[0,7,15];s.traps=[trap(0,33),trap(2,54)]
+ }
+ return s
+}

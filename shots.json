@@ -1,0 +1,6 @@
+[
+  { "name": "1-start.jpg", "query": "?scene=cover" },
+  { "name": "2-play.jpg", "query": "?scene=mid" },
+  { "name": "3-betrayal.jpg", "query": "?scene=betrayal" },
+  { "name": "4-end.jpg", "query": "?scene=boss" }
+]

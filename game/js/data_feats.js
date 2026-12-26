@@ -1,0 +1,27 @@
+// Shrine laws install once and persist through all subsequent rooms.
+export const feats=[
+ ['Blood Credit','Blood costs 1 HP',r=>r.blood=1],
+ ['Salvage','Recover every third throw',r=>r.recycle=3],
+ ['Black Market','Sell surplus for double',r=>r.sale=2],
+ ['Counterfeit','Gold lures count one tier higher',r=>r.gold=1],
+ ['Martyr','Blood throws mend on kills',r=>r.martyr=true],
+ ['Shrapnel','Weapons burst on landing',r=>r.shards=true],
+ ['Cold Snap','Arcana freezes on landing',r=>r.ice=true],
+ ['Usury','Double bounty tier gain',r=>r.usury=2],
+ ['Sanctuary','Ignore tax tiles',r=>r.exempt=true],
+ ['Long Fuse','Throws trigger nearby traps',r=>r.fuse=true],
+ ['Red Harvest','Kills mint blood money',r=>r.mint=true],
+ ['Hoarder','Keep every fourth pickup as gold too',r=>r.hoard=true],
+ ['Silence','Bells no longer call hunters',r=>r.quiet=true],
+ ['Toll Road','Earn gold on entering new rooms',r=>r.toll=true],
+ ['Pilgrim','Heal when taking a shrine law',r=>r.faith=true],
+ ['Fire Sale','Flame throws pay half back',r=>r.fire=true],
+ ['Iron Pact','Steel throws shield this turn',r=>r.iron=true],
+ ['Siphon','Mutation kills restore life',r=>r.siphon=true],
+ ['Alchemist','Baits upgrade on pickup',r=>r.brew=true],
+ ['Second Wind','Once, trade 50 gold to revive',r=>r.revive=true],
+ ['Decoy','Blood freezes adjacent hunters',r=>r.decoy=true],
+ ['Patron','Pay 5 gold before spell HP',r=>r.patron=true],
+ ['Tomb Robber','New rooms grant a coin if empty',r=>r.coin=true],
+ ['Heavy Hand','Rival shoves deal extra damage',r=>r.shove=3]
+].map(([name,desc,learn])=>({name,desc,learn}))
