@@ -73,31 +73,35 @@ export function start(scene=''){
   mobs:[unit(1,34),unit(4,36),unit(3,17),unit(2,66)],
   drops:[prize(38,53),prize(40,23),prize(43,57)],hp:24,gold:165})
  if(scene==='cover'){
-  s.hp=28;s.gold=85;s.p=62;s.bag.pop()
-  s.drops=[prize(38,63),prize(40,22),prize(17,57)]
-  s.traps[0].p=63;s.traps[4].p=76;s.mobs[3].p=64;s.mobs[3].root=1
+  s.hp=28;s.gold=85;s.p=52;s.bag.pop()
+  s.drops=[prize(38,53),prize(40,22),prize(17,57)]
+  s.traps.pop();s.mobs[3].p=54;s.mobs[3].root=1
  }
  if(scene==='boss'){
   s.bag=[2,18,28].map(id=>loot(id));warden(s)
   s.hp=6;s.gold=680;s.turn=4;s.kills=46;s.aim=57
+  s.p=51;s.mobs[0].p=52
   s.seen.unshift(...Array.from({length:60},(_,i)=>10+10*Math.floor(i/8)+i%8))
   s.mobs.push(unit(11,21),unit(11,28,88))
   s.drops=[prize(43,31),prize(40,38),prize(8,68),prize(17,26)]
  }
  if(scene==='mid'){
-  s.hp=21;s.gold=240;s.p=41;s.bag=[9,16,43,29].map(id=>loot(id))
-  s.mobs=[unit(8,22),unit(10,44),unit(15,46),unit(11,67)]
-  s.drops=[prize(1,23),prize(0,33),prize(40,45)]
-  s.traps=[trap(8,36),trap(6,37),trap(2,65)]
-  s.aim=36
+  s.hp=21;s.gold=240;s.p=51;s.turn=2;s.bag=[9,16,43,29].map(id=>loot(id))
+  s.mobs=[unit(8,34),unit(10,45),unit(15,47)]
+  s.mobs[0].root=1
+  s.drops=[prize(1,35),prize(0,52),prize(40,46)]
+  s.traps=[trap(8,32),trap(6,22)]
+  s.aim=32
  }
  if(scene==='betrayal'){
-  s.hp=16;s.gold=410;s.p=67;s.bag=[37,7,18,32,45].map(id=>loot(id))
-  s.walls=[0,1,2,3,6,7,8,9,10,11,18,19,20,29,50,51,58,59,60,61,69,70,71,72,75,78,79]
-  s.mobs=[unit(18,32),unit(22,36),unit(5,45),unit(3,34)]
+  s.hp=14;s.gold=410;s.p=57;s.turn=2;s.bag=[37,7,18,32,45].map(id=>loot(id))
+  s.rules.patron=true;s.learned=[21]
+  s.walls=[0,1,2,3,6,7,8,9,10,19,20,29,50,59,60,69,70,71,72,75,78,79]
+  s.mobs=[unit(18,31),unit(22,37),unit(17,54),unit(3,34)]
+  s.mobs[0].hp=6;s.mobs[1].hp=6;s.mobs[2].power=species[17].power
   s.mobs[3].ally=true;s.mobs[3].hp=16;s.aim=34;s.drops=[]
-  s.drops=[prize(26,23),prize(14,56),prize(44,62)]
-  s.shrine=[0,7,15];s.traps=[trap(0,33),trap(2,54)]
+  s.drops=[prize(26,12),prize(14,26),prize(44,62)]
+  s.shrine=[0,7,15];s.traps=[trap(0,33),trap(0,35)]
  }
  return s
 }

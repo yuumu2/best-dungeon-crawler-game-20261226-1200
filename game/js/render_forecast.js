@@ -3,6 +3,7 @@ import {feats} from './data_feats.js'
 import {items} from './data_items.js'
 import {species,tags} from './data_species.js'
 import {traps} from './data_traps.js'
+import {step} from './covet_engine.js'
 const gold='#ffca47',ink='#17121b',red='#ff5264'
 function node(x,y,n){
  disc(x,y,23,ink);disc(x,y,20,gold)
@@ -24,8 +25,8 @@ function arc(s){
  const [x,y]=xy(s.p),[a,b]=xy(s.aim)
  c.save()
  c.shadowColor=gold;c.shadowBlur=18;c.strokeStyle=gold;c.lineWidth=4
- c.beginPath();c.moveTo(x+27,y-20)
- if(s.scene==='boss')c.bezierCurveTo(x-100,103,a+43,93,a,b-16)
+ c.beginPath();c.moveTo(x+23,y+2)
+ if(s.scene==='boss')c.bezierCurveTo(x-58,78,a+63,92,a,b-16)
  else c.quadraticCurveTo(x+65,b-155,a,b-15)
  c.stroke()
  glow(a,b,80,'#ffd938cc');c.beginPath();c.arc(a,b,35,0,7);c.stroke()
@@ -42,20 +43,22 @@ function burst(x,y,r,col){
 }
 function cover(s){
  label('02   /   SUNKEN VAULT',164,95,'#092733ed','#a9fffa',20)
- beam(685,299,765,299)
+ beam(702,298,765,298)
  arc(s)
  burst(518,298,57,'#fff58e')
  for(const j of [-1,1]){
-  arrow(518+j*77,329,518+j*33,311,'#fff4aa')
   disc(518+j*92,341,18,'#ac152c')
   text('☠',518+j*92,341,29,'white','center','serif')
  }
+ arrow(445,289,480,289,'#fff4aa')
+ arrow(634,298,678,298,'#ffbe36')
  for(let i=0;i<4;i++){
   const x=518+92*i
-  if(i<3)arrow(x+20,231,x+68,231)
-  node(x,231,i+1)
+  if(i<3)arrow(x+20,250,x+68,250)
+  node(x,250,i+1)
  }
- label('−5 HP',396,455,'#9b162e','white',23)
+ arrow(401,435,364,435,red)
+ label('−5 HP',384,492,'#9b162e','white',23)
 }
 function bolt(x,y,u,v){
  for(let i=1;i<=9;i++){
@@ -67,29 +70,35 @@ function bolt(x,y,u,v){
  }
 }
 function mid(){
- label('MUTATED!',208,128,'#004958','#adffff',27)
- label('Storm Colossus',211,309,'#092437','#9efaff')
- bolt(270,188,640,502)
- bolt(203,206,284,261)
- glow(610,501,82,'#fffac25e')
- burst(610,501,66,'#fff');label('−10',661,470,'#a2142e','white',27)
- arrow(540,365,576,365);arrow(670,365,643,365)
- glow(610,365,56,'#ffe247af');icon(40,610,365,4);burst(610,365,45,'#ffde76')
- for(let j=0;j<3;j++){
-  c.beginPath();c.arc(702,298,35+j*11,0,7);c.strokeStyle='#ff4851';c.lineWidth=3;c.stroke()
+ glow(242,298,79,'#ffbf20dd');icon(0,242,298,7)
+ label('IRON HAMMER',229,368,'#31230e',gold)
+ arrow(282,298,389,298)
+ label('MUTATED COLOSSUS',527,187,'#004958','#adffff',24)
+ bolt(570,272,776,338)
+ glow(794,376,65,'#fffac260')
+ burst(794,366,61,'#fff');label('−10',823,295,'#a2142e','white',27)
+ glow(702,366,55,'#ffe247af');icon(40,702,366,4);burst(702,366,43,'#ffde76')
+ for(let j=0;j<2;j++){
+  c.beginPath();c.arc(242,218,31+j*8,0,7);c.strokeStyle='#ff4851';c.lineWidth=3;c.stroke()
  }
- label('ALARM!',715,212,'#a8172b','white')
- arrow(624,295,656,295,'#7af5ff')
+ label('ALARM!',242,150,'#a8172b','white')
 }
-function betrayal(){
+function betrayal(s){
  const [x,y]=xy(34)
+ const [handX,handY]=xy(s.p)
+ c.save();c.shadowColor='#6f42ff';c.shadowBlur=20
+ for(const [col,w] of [['#9e64ff',12],['#e9caff',6],['#fff',3]]){
+  c.beginPath();c.moveTo(handX-21,handY);c.quadraticCurveTo(handX-86,handY-57,x+27,y+26)
+  c.strokeStyle=col;c.lineWidth=w;c.stroke()
+ }
+ c.restore()
  for(let i=0;i<11;i++){
   const a=i*.57
   disc(x+54*Math.cos(a),y+45*Math.sin(a),6,'#ffda47')
  }
  label('◆  BAIT',x,221,gold,ink,23)
  node(x-64,y-40,1)
- ;[32,36,45].forEach((p,i)=>{
+ ;[31,37,54].forEach((p,i)=>{
   const [u,v]=xy(p),a=Math.atan2(y-v,x-u)
   const dx=Math.cos(a),dy=Math.sin(a)
   arrow(u+32*dx,v+32*dy,x-50*dx,y-50*dy)
@@ -106,36 +115,42 @@ function boss(s){
  beam(518,370,518,496)
  glow(518,434,62,'#ff593b88')
  text('۞',518,435,56,'#ffcd69','center','serif')
- arrow(429,435,485,435);arrow(551,435,655,435)
+ arrow(352,435,485,435);arrow(551,435,655,435)
  node(711,379,1);node(559,404,2)
- node(466,504,3);node(477,329,4)
+ line(482,366,461,366,gold,4);line(461,366,461,502,gold,4);line(461,502,482,502,gold,4)
+ node(461,434,3);node(384,317,4)
  label('CURSED TAX',590,548,'#521423','#ffda96',18)
- burst(352,355,104,gold)
- label('☠  KILL',352,283,'#a91933','white')
- label('RELICS BURST',350,483,'#342012',gold)
- label(s.kills+' slain  -  '+s.gold+'g  -  '+s.seen.length+' rooms',229,567)
+ burst(362,360,52,gold)
+ label('☠  KILL',274,265,'#a91933','white')
+ label('RELICS BURST',286,498,'#342012',gold)
 }
 function card(s,{a,after},i,active){
  const x=12+462*i,y=612,item=s.bag[s.slot],delta=after.hp-s.hp,k=after.kills-s.kills
  const lethal=after.hp<=0
- box(x,y,458,71,active?gold:'#65718a')
- box(x+3,y+3,452,65,active?'#362a19':'#1d2432')
- box(x+12,y+11,49,49,active?gold:'#45516b')
- text('QE'[i],x+36,y+37,31,active?ink:'white','center')
+ const curse=s.scene==='betrayal'
+ box(x,y,458,99,active?gold:'#65718a')
+ box(x+3,y+3,452,93,active?'#362a19':'#1d2432')
+ box(x+12,y+20,57,58,active?gold:'#45516b')
+ text(curse?'XE'[i]:'QE'[i],x+40,y+51,36,active?ink:'white','center')
  const loss=s.bag.length>after.bag.length
  let price=(delta>0?'+':'')+delta+' HP'
- if(loss)price+='   •   Lose '+item.price+'g '+(item.id===24?'flask':item.id===2?'sword':items[item.id].kind)
+ if(curse)price+='   •   −'+(i?10:5)+'g'
+ else if(loss)price+='   •   Lose '+item.price+'g '+(item.id===24?'flask':item.id===2?'sword':items[item.id].kind)
  else if(a.kind==='rest'&&s.gold>=10)price+='   •   −10g'
  else if(item&&i&&!lethal)price+='   •   '+items[item.id].name+' kept'
- text(a.name,x+75,y+22,23,active?'#ffe294':'#fff')
- text(price,x+75,y+49,19,delta<0?'#ff929a':'#ede4cf')
- if(lethal||k)label(lethal?'LETHAL':k+' KILL'+(k===1?'':'S'),x+397,y+34,lethal?'#c51739':gold,lethal?'white':ink,18)
+ text(a.name,x+83,y+30,a.name.length>19?23:26,active?'#ffe294':'#fff')
+ text(price,x+83,y+68,price.length>21&&(lethal||k)?19:21,delta<0?'#ff929a':'#ede4cf')
+ if(lethal||k||curse)label(lethal?'LETHAL':k+' KILL'+(k===1?'':'S'),x+395,y+66,lethal?'#c51739':k?gold:'#454b5c',lethal||!k?'white':ink,19)
 }
 export function overlay(s,ui,opts){
+ if(s.scene==='betrayal'){
+  const a={kind:'spell',id:1,name:'Gilding Curse',p:s.aim}
+  opts[0]={a,after:step(s,a)}
+ }
  const events=opts[ui.choice].after.events
  const special=!ui.choice&&!s.slot
  if(s.scene==='mid')mid()
- else if(s.scene==='betrayal')betrayal()
+ else if(s.scene==='betrayal'&&!ui.choice)betrayal(s)
  else if(special&&s.scene==='cover'&&s.aim===35)cover(s)
  else if(special&&s.scene==='boss'&&s.aim===57)boss(s)
  else {
@@ -160,16 +175,13 @@ export function overlay(s,ui,opts){
   text('MUTATION   +   RIVAL CLASH   +   ALARM!',472,682,27,'#fff','center')
  }else{
   opts.forEach((o,i)=>card(s,o,i,ui.choice===i))
-  let caption=events.map((e,i)=>i+1+' '+e.name).join('  →  ')
-  if(s.scene==='betrayal')caption='GILDING CURSE   →   LIVING BAIT   →   PACK BETRAYAL'
-  if(s.scene==='boss'&&special)caption='SWORD   →   CURSED TAX   →   TWIN BALLISTAE   →   RELICS BURST'
+  let caption=''
   const m=s.mobs.find(m=>m.p===ui.inspect),t=s.traps.find(t=>t.p===ui.inspect)
   if(m){
    const d=species[m.type]
    caption=(m.power?d.apex:d.name)+' • '+m.hp+' HP • '+tags[d.tag]+' '+d.tier+' • '+d.attack+' '+d.damage+' dmg / range '+d.range
   }else if(t)caption=traps[t.id].name
-  text(caption||'WASD move   •   Click to aim   •   1–6 equip',15,702,Math.min(19,1280/Math.max(1,caption.length)),gold)
-  text('ENTER  ↵  COMMIT',928,702,18,'#fff','right')
+  if(caption)label(caption,472,90)
  }
  if(ui.help||s.end)guide(s)
 }
@@ -178,8 +190,8 @@ function guide(s){
  text(s.end||'FIELD GUIDE',472,166,32,gold,'center')
  const lines=s.end?['Floor '+s.f+'  •  '+s.seen.length+' chambers  •  '+s.turn+' turns',
   s.kills+' slain    '+s.throws+' tithes    '+s.gold+' gold','R  /  Begin a new descent']:
- ['WASD or arrows move and strike. Follow » doors to room 8.',
- 'Step on ≋ to descend. Defeat the Warden on floor nine.',
+ ['WASD or arrows move and strike. Follow → doors to room 8.',
+ 'Step on ↓ to descend. Defeat the Warden on floor nine.',
  'Click a tile or use Shift + arrows to aim. 1–6 equip.',
  'Q previews a throw. E previews a strike, pickup or rest.',
  'Enter or Space commits. Click a selected card to commit.',

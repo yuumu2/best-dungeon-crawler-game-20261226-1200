@@ -85,25 +85,25 @@ function shadow(x,y,r=30){
  c.fillStyle='#01041099';c.beginPath();c.ellipse(x,y+21,r,11,0,0,7);c.fill()
 }
 function column(x,y,b){
- const h=['#689899','#af805f','#96836c','#fff0ca','#ffcd60'][b]
- const a=['#284a53','#533b33','#51443c','#8b7668','#7a431d'][b]
+ const h=['#689899','#af805f','#96836c','#998d89','#ffcd60'][b]
+ const a=['#284a53','#533b33','#51443c','#665e65','#7a431d'][b]
  stone(x-35,y-28,70,62,a)
  for(let j=-2;j<=2;j++)box(x+j*12-5,y-22,7,46,h)
  for(const dy of [-34,21])stone(x-43,y+dy,86,16,h)
  if(!b)for(let j=0;j<13;j++)box(x-40+j*6,y-30,6,6+(j*17)%23,j%2?'#548b46':'#88b458')
- if(b===3)sprite('skull',x,y,3,'#fff1ce','#b6997d')
+ if(b===3)sprite('skull',x,y,3,'#b5a79a','#827675')
  if(b===4)text('◆',x,y,28,'#502416','center')
 }
 function terrain(x,y,p,b){
- const base=['#275065','#493c40','#584743','#554954','#292639'][b]
+ const base=['#275065','#34323e','#584743','#554954','#292639'][b]
  stone(x-46,y-34,92,68,base)
  box(x-44,y-31,88,60,'rgba(0,0,16,'+(p*7%10)/65+')')
  if(b===1){
-  for(let j=-3;j<=3;j++)for(let k=-2;k<=2;k++)box(x+j*11-4,y+k*10-3,8,6,'#201b23')
-  for(const j of [-38,38])disc(x+j,y-24,3,'#97735d')
+  for(const j of [-38,38])disc(x+j,y-24,2.5,'#69606a')
  }
- if((!b&&[0,7].includes(p/10|0))||(b===1&&[1,5].includes(p/10|0))){
+ if(b<2&&[0,7].includes(p/10|0)){
   const lava=b===1
+  if(lava)y+=p<10?-13:13
   box(x-46,y-19,92,38,lava?'#fa5015':'#1385a3')
   glow(x,y,82,lava?'#ff570292':'#02dff465')
   for(let i=0;i<23;i++){
@@ -134,6 +134,10 @@ function hazard(t,x,y){
    line(x+9,y+26*j,x+23,y,'#faf1d7',2)
   }
   line(x-31,y,x+25,y,'#ffc765',6);text('◀',x-26,y,24,'#ff344e','center')
+ }else if(t.id===2){
+  box(x-24,y-19,48,38,'#e34322','#ff9651')
+  for(let j=-18;j<=18;j+=9)box(x+j-3,y-17,6,34,'#292739')
+  box(x-25,y-3,50,6,'#171822')
  }else if(t.id===6)sprite('bell',x,y,5,'#ffe583','#b66c22')
  else text(traps[t.id].icon,x,y,34,'#ff9d7a','center','serif')
 }
@@ -144,11 +148,11 @@ export function board(s){
  for(let p=0;p<80;p++){
   const [x,y]=xy(p)
   terrain(x,y,p,b)
-  for(let i=0;i<15;i++){
+  for(let i=0;i<(b===1?0:15);i++){
    const u=x-27+(p*17+i*i*7)%53,v=y-26+(p*p+i*31)%51
    box(u,v,2+i%5,2,i%3?'#090a1428':'#a9b4cb10')
   }
-  if(p%7===2){
+  if(b!==1&&p%7===2){
    line(x-31,y-18,x-13,y-8,'#10152099',2);line(x-13,y-8,x-18,y+1,'#10152099',2)
    line(x-18,y+1,x+3,y+12,'#10152099',2)
   }
@@ -157,19 +161,24 @@ export function board(s){
  for(const x of [33,910])for(const y of [183,496])torch(x,y)
  for(const d of s.doors.concat(s.stairs==null?[]:[{p:s.stairs}])){
   const [x,y]=xy(d.p)
-  box(x-24,y-26,48,52,'#10141b','#77684c')
-  text(d.r==null?'≋':d.p===40?'«':'»',x,y-5,30,'#d0ac69','center')
-  text(d.r==null?'DOWN':'0'+(d.r+1),x,y+15,10,'#b69965','center')
+  disc(x,y,31,'#090d19');box(x-31,y,62,32,'#090d19')
+  for(let j=0;j<9;j++){
+   const a=j*Math.PI/8
+   stone(x+29*Math.cos(a)-7,y-29*Math.sin(a)-5,16,15,'#988c7f')
+  }
+  for(const j of [-1,1])for(let k=0;k<2;k++)stone(x+29*j-7,y+8+k*13,16,15,'#827970')
+  c.save();c.translate(x,y+6)
+  c.rotate(d.r==null?Math.PI/2:d.p===40?Math.PI:0)
+  for(const j of [-1,1])line(12,0,1,j*10,'#ffdd86',4)
+  line(-13,0,13,0,'#ffdd86',4);c.restore()
  }
  for(const t of s.traps){
   const [x,y]=xy(t.p)
-  hazard(t,x,y)
+  hazard(t,x,s.scene==='mid'&&t.id===6?y-12:y)
  }
  if(s.scene==='mid'){
-  glow(610,511,70,'#ff471abb')
-  hazard({id:0},610,518)
-  box(757,259,74,69,'#111320','#bd8545')
-  for(let i=0;i<6;i++)box(762+12*i,261,5,32,'#967053')
+  glow(794,376,70,'#ff471abb')
+  hazard({id:0},794,390)
  }
  for(const x of s.drops){
   const [u,v]=xy(x.p)
@@ -184,10 +193,11 @@ export function board(s){
   const [x,y]=xy(m.p),d=species[m.type],k=m.power?5:4.5
   shadow(x,y)
   if(m.type===23){
-   glow(x+20,y-32,119,'#ffa51c55')
-   sprite('king',x+18,y-39,9,'#ffe496','#3a354a')
+   const center=x+(s.scene==='boss'?36:18)
+   glow(center,y-32,119,'#ffa51c55')
+   sprite('king',center,y-39,9,'#ffe496','#3a354a')
    m.hoard?.forEach((id,i)=>{
-    const u=x+18+(i?1:-1)*84
+    const u=center+(i?1:-1)*84
     glow(u,y-75,53,'#ffce47cf');icon(id,u,y-75,5)
    })
    continue
@@ -198,10 +208,12 @@ export function board(s){
    sprite('hammer',x+116,y-17,10,'#fff478','#148ae8','#fff','#a4ffff')
    continue
   }
-  const h=m.gild?'#ffe366':colors[d.tag]
-  glow(x,y,m.gild?94:51,m.gild?'#ffdb26fc':m.power?'#e553edaa':h+'55')
-  if(m.gild){c.strokeStyle='#40ffcb';c.lineWidth=6;c.beginPath();c.ellipse(x,y+23,42,13,0,0,7);c.stroke()}
-  sprite(d.body,x,y-3,m.gild?6:k,h,m.gild?'#d5790b':['#ae512c','#29689a','#ad2739','#693aa3'][d.tag])
+  const bait=m.gild||s.scene==='betrayal'&&m.ally
+  const tint=s.scene==='betrayal'&&({18:['#fff9eb','#908997'],22:['#c493ff','#6d39bc'],17:['#ff5268','#961834']})[m.type]
+  const h=bait?'#ffe366':tint?tint[0]:colors[d.tag]
+  glow(x,y,bait?94:51,bait?'#ffdb26fc':m.power?'#e553edaa':h+'55')
+  if(bait){c.strokeStyle='#40ffcb';c.lineWidth=6;c.beginPath();c.ellipse(x,y+23,42,13,0,0,7);c.stroke()}
+  sprite(d.body,x,y-3,bait?6:k,h,bait?'#d5790b':tint?tint[1]:['#ae512c','#29689a','#ad2739','#693aa3'][d.tag])
   box(x-18,y+22,36,5,'#10101a');box(x-17,y+23,34*Math.min(1,m.hp/d.hp),3,'#e65556')
   text('◆'.repeat(d.tier),x,y-29,9,h,'center')
   if(m.power||m.gild)text('♛',x+23,y-21,20,'#ffd458','center')

@@ -124,13 +124,11 @@ export function step(state,a){
 }
 export const forecast=s=>options(s).map(a=>({a,after:step(s,a)}))
 export function stage(scene){
- let s=start(scene)
+ const s=start(scene)
  if(scene==='mid'){
   claim(s,s.mobs[0],s.drops[0])
-  s=step(s,{kind:'spell',id:0,p:s.aim});s.scene=scene
+  return {...step(s,{kind:'spell',id:0,p:s.aim}),scene}
  }
- if(scene==='betrayal'){
-  s=step(s,{kind:'spell',id:1,p:s.aim});s.scene=scene
- }
+ // Betrayal opens on the decision, before the spell is paid for.
  return s
 }
