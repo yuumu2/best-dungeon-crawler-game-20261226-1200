@@ -179,6 +179,24 @@ export function board(s){
  if(s.scene==='mid'){
   glow(794,376,70,'#ff471abb')
   hazard({id:0},794,390)
+  // The crow and its prize belong only to this frozen resolution frame.
+  const crow=species[7]
+  s={...s,mobs:[...s.mobs,{type:crow.id,p:64,hp:crow.hp}],
+   drops:[...s.drops,{id:2,p:65}]}
+ }
+ if(s.scene==='betrayal'){
+  c.save()
+  for(const [p,dx,dy] of [[15,-12,6],[42,9,8],[66,-8,-6]]){
+   const [x,y]=xy(p)
+   for(const [u,v] of [[-5,3],[7,4],[1,-4]]){
+    const cx=x+dx+u,cy=y+dy+v
+    disc(cx,cy+1,8,'#633816')
+    disc(cx,cy,7,'#ffda47')
+    disc(cx,cy,4,'#efa12a')
+   }
+   text('✦',x+dx-10,y+dy-10,23,'#fffbd2','center')
+  }
+  c.restore()
  }
  for(const x of s.drops){
   const [u,v]=xy(x.p)
