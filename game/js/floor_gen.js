@@ -65,24 +65,38 @@ function warden(s){
 export function start(scene=''){
  const f=({cover:2,mid:4,betrayal:7,boss:9})[scene]||1
  const s=enter({hp:32,max:32,gold:85,bag:[24,0,25,16,43,29].map(id=>loot(id)),
-  slot:0,uid:100,kills:0,turn:0,throws:0,picks:0,rules:{},learned:[],rooms:{},seen:[]},f,scene==='boss'?7:0)
+  slot:0,uid:100,kills:0,turn:0,throws:0,picks:0,rules:{},learned:[],rooms:{},seen:[]},f,({cover:1,mid:3,betrayal:5,boss:7})[scene]||0)
  if(f===1)return s
  Object.assign(s,{scene,p:52,aim:35,walls:[11,18,61,68],shrine:[],
-  seen:Array.from({length:f===9?8:5},(_,i)=>f*10+i),
+  seen:Array.from({length:s.r+1},(_,i)=>f*10+i),
   traps:[trap(7,53),trap(0,37),trap(1,38),trap(2,15),trap(5,64)],
   mobs:[unit(1,34),unit(4,36),unit(3,17),unit(2,66)],
   drops:[prize(38,53),prize(40,23),prize(43,57)],hp:24,gold:165})
- if(scene==='cover')s.drops[2]=prize(17,57)
- if(scene==='boss'){s.bag[0]=loot(2);warden(s)}
+ if(scene==='cover'){
+  s.hp=28;s.gold=85;s.p=62;s.bag.pop()
+  s.drops=[prize(38,63),prize(40,22),prize(17,57)]
+  s.traps[0].p=63;s.traps[4].p=76;s.mobs[3].p=64;s.mobs[3].root=1
+ }
+ if(scene==='boss'){
+  s.bag=[2,18,28].map(id=>loot(id));warden(s)
+  s.hp=6;s.gold=680;s.turn=4;s.kills=46;s.aim=57
+  s.seen.unshift(...Array.from({length:60},(_,i)=>10+10*Math.floor(i/8)+i%8))
+  s.mobs.push(unit(11,21),unit(11,28,88))
+  s.drops=[prize(43,31),prize(40,38),prize(8,68),prize(17,26)]
+ }
  if(scene==='mid'){
+  s.hp=21;s.gold=240;s.p=41;s.bag=[9,16,43,29].map(id=>loot(id))
   s.mobs=[unit(8,22),unit(10,44),unit(15,46),unit(11,67)]
   s.drops=[prize(1,23),prize(0,33),prize(40,45)]
   s.traps=[trap(8,36),trap(6,37),trap(2,65)]
   s.aim=36
  }
  if(scene==='betrayal'){
+  s.hp=16;s.gold=410;s.p=67;s.bag=[37,7,18,32,45].map(id=>loot(id))
+  s.walls=[0,1,2,3,6,7,8,9,10,11,18,19,20,29,50,51,58,59,60,61,69,70,71,72,75,78,79]
   s.mobs=[unit(18,32),unit(22,36),unit(5,45),unit(3,34)]
   s.mobs[3].ally=true;s.mobs[3].hp=16;s.aim=34;s.drops=[]
+  s.drops=[prize(26,23),prize(14,56),prize(44,62)]
   s.shrine=[0,7,15];s.traps=[trap(0,33),trap(2,54)]
  }
  return s

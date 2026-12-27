@@ -28,20 +28,19 @@ export function bind(canvas,get,ui,act,draw){
   e.preventDefault();if(!e.repeat)key(e.key.toLowerCase(),e.shiftKey)
  })
  function pointer(e,click){
-  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width,y=(e.clientY-r.top)*800/r.height,s=get()
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height,s=get()
   if(s.end||ui.help){if(click)key(s.end?'r':'h');return}
   if(click){
-   if(x>755){
-    if(y>742)key('h')
-    else if(y>=434&&y<692)key(String(1+Math.floor((y-434)/43)))
-    else if(y>=297&&y<401)key('zxcv'[Math.floor((y-297)/26)])
+   if(x>=944){
+    if(y>=386&&y<710)key(String(1+Math.floor((y-386)/54)))
+    else if(y>=264&&y<348)key('zxcv'[Math.floor((y-264)/42)*2+Number(x>=1112)])
     return
    }
-   if(y>=697){const i=Number(x>380);key(ui.choice===i?'enter':'qe'[i]);return}
-   if(s.shrine.length&&y>=603&&y<=651&&x>=136&&x<703){key('jkl'[Math.floor((x-136)/189)]);return}
+   if(y>=610){const i=Number(x>=472);key(ui.choice===i?'enter':'qe'[i]);return}
+   if(s.shrine.length&&s.scene!=='betrayal'&&y>=547&&y<=604&&x>=12&&x<930){key('jkl'[Math.floor((x-12)/306)]);return}
   }
-  if(x>=39&&x<719&&y>=119&&y<663){
-   const p=Math.floor((x-39)/68)+10*Math.floor((y-119)/68)
+  if(x>=12&&x<932&&y>=60&&y<604){
+   const p=Math.floor((x-12)/92)+10*Math.floor((y-60)/68)
    if(click&&dist(s.p,p)===1&&e.shiftKey)return act({kind:'move',p})
    if(click&&!s.walls.includes(p)){s.aim=p;ui.choice=0}
    ui.inspect=click?false:p
