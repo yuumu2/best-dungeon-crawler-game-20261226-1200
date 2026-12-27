@@ -22,7 +22,8 @@ function satchel(s){
    if(i===4&&s.scene==='mid'){
     c.save();c.filter='grayscale(1)';icon(0,983,y+24,3.6);c.restore()
     text(items[0].name,1010,y+25,20,'#a7afbc')
-    text('TITHED',1250,y+25,20,gold,'right')
+    box(1155,y+11,96,28,gold)
+    text('TITHED',1203,y+26,19,'#000','center')
    }
    continue
   }
@@ -66,7 +67,7 @@ function map(s){
   const boss=i===7&&s.f===9
   disc(x,y,active?21:17,active?'#fff4c6':'#637085')
   disc(x,y,active?18:15,active?'#ffc330':seen?'#74cabc':'#101424')
-  text(boss?'☠':active?'◆':i===4?'★':seen?'✓':'',x,y,23,boss?'#bb0c28':i===4&&!seen?gold:'#142530','center','serif')
+  text(boss?'☠':active?'◆':i===4?'★':seen?'✓':'',x,y,active?28:23,boss?'#bb0c28':i===4&&!seen?gold:'#142530','center','serif')
  }
 }
 export function rail(s){

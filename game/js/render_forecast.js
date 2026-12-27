@@ -74,10 +74,10 @@ function mid(){
  label('IRON HAMMER',229,368,'#31230e',gold)
  arrow(282,298,389,298)
  label('MUTATED COLOSSUS',527,187,'#004958','#adffff',24)
- bolt(570,272,776,338)
- glow(794,376,65,'#fffac260')
- burst(794,366,61,'#fff');label('−10',823,295,'#a2142e','white',27)
- glow(702,366,55,'#ffe247af');icon(40,702,366,4);burst(702,366,43,'#ffde76')
+ bolt(570,272,641,292)
+ glow(686,300,50,'#ffe247af');icon(40,686,300,4);burst(686,300,39,'#ffde76')
+ glow(794,376,54,'#fffac260')
+ burst(794,366,49,'#fff');label('−10',794,269,'#a2142e','white',27)
  for(let j=0;j<2;j++){
   c.beginPath();c.arc(242,218,31+j*8,0,7);c.strokeStyle='#ff4851';c.lineWidth=3;c.stroke()
  }
@@ -87,7 +87,7 @@ function betrayal(s){
  const [x,y]=xy(34)
  const [handX,handY]=xy(s.p)
  c.save();c.shadowColor='#6f42ff';c.shadowBlur=20
- for(const [col,w] of [['#9e64ff',12],['#e9caff',6],['#fff',3]]){
+ for(const [col,w] of [['#9e64ff',24],['#eedaff',12],['#fff',7]]){
   c.beginPath();c.moveTo(handX-21,handY);c.quadraticCurveTo(handX-86,handY-57,x+27,y+26)
   c.strokeStyle=col;c.lineWidth=w;c.stroke()
  }
@@ -118,7 +118,7 @@ function boss(s){
  arrow(352,435,485,435);arrow(551,435,655,435)
  node(711,379,1);node(559,404,2)
  line(482,366,461,366,gold,4);line(461,366,461,502,gold,4);line(461,502,482,502,gold,4)
- node(461,434,3);node(384,317,4)
+ node(461,434,3);node(362,278,4)
  label('CURSED TAX',590,548,'#521423','#ffda96',18)
  burst(362,360,52,gold)
  label('☠  KILL',274,265,'#a91933','white')
